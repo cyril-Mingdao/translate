@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   【著作權聲明】
-  AI 智能翻譯機 (V73) — 台語教學網頁
+  AI 智能翻譯機 (V74) — 台語教學網頁
   Copyright © 2026 詹宗龍（臺中明道中學）. All rights reserved.
   作者：詹宗龍｜宗龍的台語課 https://sites.google.com/ms.mingdao.edu.tw/tsiam
   【引用來源】
@@ -1336,14 +1336,29 @@
 /*/TBTNS*/</style>
 <style>
 /* v73：文字模式＝右上角固定、只留圖示，左邊標配3鈕；語音模式＝我方那列右側 */
-body:not(.voice-mode-portrait) .header-controls{top:12px!important}
 .header-controls{right:12px!important;left:auto!important;transform:none!important;
   align-items:center;gap:4px;padding:4px 6px;border-radius:14px;white-space:nowrap}
 .header-controls .tbtns{margin-left:0;gap:4px;padding-right:6px;margin-right:2px;border-right:2px solid #444}
 .ctrl-btn span{display:none}
 .ctrl-btn{width:36px;height:36px;padding:0;justify-content:center;border-radius:8px;font-size:18px}
-.app-bar{padding-right:290px}
-@media (max-width:620px){.app-bar{padding-top:72px;padding-right:clamp(12px,1.6vw,28px)}}
+/* v74：文字模式按鈕放進標題列（不浮動），標題與按鈕任何寬度都同一行 */
+.app-bar,.app-bar{padding-top:10px!important;padding-right:clamp(12px,1.6vw,28px)!important}
+.bar-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-width:0}
+.bar-row h1{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden}
+@media (max-width:480px){.bar-row h1{letter-spacing:0}}
+#ctrlSlot{flex:none;margin-left:auto;display:flex}
+#ctrlSlot .header-controls{position:static!important;box-shadow:none}
+@media (max-width:480px){
+  #ctrlSlot .header-controls{gap:2px;padding:3px 4px}
+  #ctrlSlot .tbtns{gap:2px;padding-right:4px}
+  #ctrlSlot .ctrl-btn,#ctrlSlot .tbtns button{width:31px;height:31px;font-size:16px}
+  #ctrlSlot .tbtns .qi{width:21px;height:21px}
+}
+@media (max-width:350px){
+  #ctrlSlot .ctrl-btn,#ctrlSlot .tbtns button{width:27px;height:27px;font-size:14px}
+  #ctrlSlot .tbtns .qi{width:19px;height:19px}
+  #ctrlSlot .header-controls{padding:2px 3px}
+}
 /* 語音模式（直式、橫式都一樣）：放在下半部「我方」那列的右側 */
 body.voice-mode-portrait .header-controls{right:10px!important;background:transparent;border:none;box-shadow:none;padding:0;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 20px)}
 body.voice-mode-portrait .header-controls .tbtns{border-right:none;padding-right:0;margin-right:0;gap:6px}
@@ -1551,7 +1566,7 @@ body.voice-mode-portrait .ctrl-btn{width:36px;height:36px}
 
     <div id="textModeContainer">
       <header class="app-bar">
-        <h1>AI <b>智能翻譯機</b></h1>
+        <div class="bar-row"><h1>AI <b>智能翻譯機</b></h1><div id="ctrlSlot"></div></div>
         <p>華語⇄台語毋免 API Key：台語漢字＋臺羅，會當聽發音。其他語言用 Gemini 翻譯。</p>
       </header>
       <div class="text-card">
@@ -3145,6 +3160,31 @@ Output ONLY the Traditional Chinese translation, nothing else.`;
         }
       }
 
+      // v74：文字模式＝按鈕放進標題列；語音模式＝移回 body（我方列右側）
+      function dockControls() {
+        const hc = document.getElementById("headerControls");
+        const slot = document.getElementById("ctrlSlot");
+        if (!hc || !slot) return;
+        if (currentMode === "voice") {
+          if (hc.parentNode !== document.body) document.body.insertBefore(hc, document.body.firstChild);
+        } else if (hc.parentNode !== slot) slot.appendChild(hc);
+        fitTitle();
+      }
+      // 標題不換行：放不下就縮字
+      function fitTitle() {
+        const h = document.querySelector(".bar-row h1");
+        if (!h || !h.offsetParent) return;
+        h.style.fontSize = "";
+        let fs = parseFloat(getComputedStyle(h).fontSize);
+        while (h.scrollWidth > h.clientWidth && fs > 10) {
+          fs -= 1;
+          h.style.fontSize = fs + "px";
+        }
+      }
+      window.addEventListener("resize", fitTitle);
+      document.addEventListener("DOMContentLoaded", dockControls);
+      if (document.readyState !== "loading") setTimeout(dockControls, 0);
+
       function switchMode(m) {
         if (editingSide) endTaigiBubbleInput(false);
         currentMode = m;
@@ -3161,6 +3201,7 @@ Output ONLY the Traditional Chinese translation, nothing else.`;
         document.getElementById("voiceFlipBtn").style.display =
           m === "voice" ? "flex" : "none";
         handleResize();
+        dockControls();
       }
 
       let isTopFlipped = false;
