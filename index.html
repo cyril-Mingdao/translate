@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   【著作權聲明】
-  AI 智能翻譯機 (V71) — 台語教學網頁
+  AI 智能翻譯機 (V72) — 台語教學網頁
   Copyright © 2026 詹宗龍（臺中明道中學）. All rights reserved.
   作者：詹宗龍｜宗龍的台語課 https://sites.google.com/ms.mingdao.edu.tw/tsiam
   【引用來源】
@@ -375,6 +375,7 @@
         margin-bottom: 8px;
       }
       .input-btn-row {
+        position: relative;
         display: flex;
         justify-content: flex-end;
         gap: 8px;
@@ -1033,6 +1034,42 @@
         justify-content: center;
         transition: all 0.2s;
       }
+      /* v72：拍照／相簿選單（Android 無 capture 只會開相簿） */
+      .ocr-menu {
+        position: absolute;
+        right: 0;
+        top: 48px;
+        z-index: 50;
+        display: none;
+        gap: 8px;
+        padding: 8px;
+        background: var(--black);
+        border: 2px solid var(--yellow);
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      }
+      .ocr-menu.show {
+        display: flex;
+      }
+      .ocr-menu button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 44px;
+        padding: 0 16px;
+        white-space: nowrap;
+        font-size: 17px;
+        font-weight: 700;
+        border-radius: 8px;
+        cursor: pointer;
+        background: var(--yellow);
+        color: var(--black);
+        border: 2px solid var(--yellow);
+      }
+      .ocr-menu button.alt {
+        background: var(--white);
+        border-color: var(--white);
+      }
       .ocr-input-btn.busy {
         background: var(--yellow);
         pointer-events: none;
@@ -1537,6 +1574,22 @@
           >
             <i class="fas fa-camera"></i>
           </button>
+          <div class="ocr-menu" id="ocrMenu" role="menu">
+            <button type="button" onclick="pickOcr('ocrCam')">
+              <i class="fas fa-camera"></i>拍照
+            </button>
+            <button type="button" class="alt" onclick="pickOcr('ocrFile')">
+              <i class="far fa-image"></i>相簿
+            </button>
+          </div>
+          <input
+            type="file"
+            id="ocrCam"
+            accept="image/*"
+            capture="environment"
+            hidden
+            onchange="handleOcrFile(this)"
+          />
           <input
             type="file"
             id="ocrFile"
@@ -2718,8 +2771,16 @@ Output ONLY the Traditional Chinese translation, nothing else.`;
           openSettings();
           return;
         }
-        document.getElementById("ocrFile").click();
+        document.getElementById("ocrMenu").classList.toggle("show");
       }
+      function pickOcr(id) {
+        document.getElementById("ocrMenu").classList.remove("show");
+        document.getElementById(id).click();
+      }
+      document.addEventListener("click", (e) => {
+        const m = document.getElementById("ocrMenu");
+        if (m && !e.target.closest("#ocrMenu, #ocrBtn")) m.classList.remove("show");
+      });
 
       // 縮圖：長邊最多 1600px，轉 JPEG，減少上傳量
       function shrinkImage(file) {
