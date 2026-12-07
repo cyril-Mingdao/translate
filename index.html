@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   【著作權聲明】
-  AI 智能翻譯機 (V72) — 台語教學網頁
+  AI 智能翻譯機 (V73) — 台語教學網頁
   Copyright © 2026 詹宗龍（臺中明道中學）. All rights reserved.
   作者：詹宗龍｜宗龍的台語課 https://sites.google.com/ms.mingdao.edu.tw/tsiam
   【引用來源】
@@ -1316,20 +1316,60 @@
         }
       }
     </style>
-  </head>
+  <style>/*TBTNS*/
+/* 標配3鈕（房子、全螢幕、QR code）：只放圖示、無外框 */
+.tbtns{display:flex;gap:6px;flex:0 0 auto;margin-left:auto;line-height:1}
+.tbtns.float{position:fixed;top:8px;right:8px;z-index:2147483645;background:rgba(17,17,17,.85);border-radius:10px;padding:2px}
+.tbtns button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;background:transparent;color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:400;-webkit-tap-highlight-color:transparent}
+.tbtns .qi{width:24px;height:24px;color:currentColor}
+.tbtns button:hover,.tbtns button:focus-visible{background:rgba(255,255,255,.18);outline:none}
+#tqrf .ex{display:none}#tqrf.on .en{display:none}#tqrf.on .ex{display:inline}
+
+#tqrfull{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;background:#fff;color:#111;cursor:pointer;padding:1.5vh 2vw 1vh;box-sizing:border-box;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+#tqrfull[hidden]{display:none}
+#tqrfull .qrimg{width:min(96vw,calc(100vh - 64px));aspect-ratio:1}
+#tqrfull .qrimg svg{display:block;width:100%;height:100%}
+#tqrfull .qrft{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px}
+#tqrfull .qrh{grid-column:2;font-size:clamp(12px,1.8vh,18px);color:#777;white-space:nowrap}
+#tqrfull .qrc{grid-column:3;justify-self:end;text-align:right;font-size:clamp(11px,1.5vh,14px);color:#888;line-height:1.5;white-space:nowrap}
+@media print{.tbtns,#tqrfull{display:none!important}}
+/*/TBTNS*/</style>
+<style>
+/* v73：文字模式＝右上角固定、只留圖示，左邊標配3鈕；語音模式＝我方那列右側 */
+body:not(.voice-mode-portrait) .header-controls{top:12px!important}
+.header-controls{right:12px!important;left:auto!important;transform:none!important;
+  align-items:center;gap:4px;padding:4px 6px;border-radius:14px;white-space:nowrap}
+.header-controls .tbtns{margin-left:0;gap:4px;padding-right:6px;margin-right:2px;border-right:2px solid #444}
+.ctrl-btn span{display:none}
+.ctrl-btn{width:36px;height:36px;padding:0;justify-content:center;border-radius:8px;font-size:18px}
+.app-bar{padding-right:290px}
+@media (max-width:620px){.app-bar{padding-top:72px;padding-right:clamp(12px,1.6vw,28px)}}
+/* 語音模式（直式、橫式都一樣）：放在下半部「我方」那列的右側 */
+body.voice-mode-portrait .header-controls{right:10px!important;background:transparent;border:none;box-shadow:none;padding:0;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 20px)}
+body.voice-mode-portrait .header-controls .tbtns{border-right:none;padding-right:0;margin-right:0;gap:6px}
+body.voice-mode-portrait .header-controls .tbtns button{width:36px;height:36px;border-radius:50%;background:var(--black);border:2px solid var(--yellow);color:var(--white)}
+body.voice-mode-portrait .header-controls .tbtns .qi{width:20px;height:20px}
+body.voice-mode-portrait .ctrl-btn{width:36px;height:36px}
+@media (max-width:560px){
+  body.voice-mode-portrait .bottom-half .lang-select-container{margin-top:46px}
+}
+</style>
+</head>
   <body oncontextmenu="return /TEXTAREA|INPUT/.test(event.target.tagName);">
-    <div class="header-controls" id="headerControls">
+    <div class="header-controls" id="headerControls"><!--TBTNS--><div class="tbtns"><button type="button" id="tqrh" title="宗龍的台語課網站" aria-label="宗龍的台語課網站" onclick="window.open('https://sites.google.com/ms.mingdao.edu.tw/tsiam','_blank','noopener')"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></button><button type="button" id="tqrf" title="全螢幕" aria-label="全螢幕"><svg class="qi en" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v2.5H5.5V10H3zm11 0h7v7h-2.5V5.5H14zM3 14h2.5v4.5H10V21H3zm15.5 0H21v7h-7v-2.5h4.5z"/></svg><svg class="qi ex" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3H10v7H3V7.5h4.5zM14 3h2.5v4.5H21V10h-7zM3 14h7v7H7.5v-4.5H3zm11 0h7v2.5h-4.5V21H14z"/></svg></button><button type="button" id="tqrb" title="全螢幕顯示本網頁 QR code" aria-label="全螢幕顯示本網頁 QR code"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm3-3h2v3h-2zm-6 6h3v2h-3zm5 0h3v2h-3z"/></svg></button></div><!--/TBTNS-->
+
       <button
         class="ctrl-btn active"
         onclick="switchMode('text')"
         id="textModeBtn"
+        title="文字模式" aria-label="文字模式"
       >
         <span>文字</span><i class="fas fa-keyboard"></i>
       </button>
-      <button class="ctrl-btn" onclick="switchMode('voice')" id="voiceModeBtn">
+      <button class="ctrl-btn" onclick="switchMode('voice')" id="voiceModeBtn" title="語音模式" aria-label="語音模式">
         <span>語音</span><i class="fas fa-microphone-alt"></i>
       </button>
-      <button class="ctrl-btn" onclick="openSettings()" title="設定">
+      <button class="ctrl-btn" onclick="openSettings()" title="設定" aria-label="設定">
         <span>設定</span><i class="fas fa-cog"></i>
       </button>
       <button
@@ -2962,9 +3002,8 @@ Output ONLY the Traditional Chinese translation, nothing else.`;
       }
 
       function handleResize() {
-        const isPortrait = window.innerHeight > window.innerWidth;
         const isVoice = currentMode === "voice";
-        if (isPortrait && isVoice) {
+        if (isVoice) {
           document.body.classList.add("voice-mode-portrait");
           const topHalfHeight =
             document.getElementById("topHalf").style.height || "50%";
@@ -3543,5 +3582,22 @@ Output ONLY the Traditional Chinese translation, nothing else.`;
         grow();
       }
     </script>
-  </body>
+  <!--TQRFULL--><div id="tqrfull" hidden title="點一下關閉"><div class="qrimg"><svg viewBox="0 0 39 39" role="img" aria-label="本網頁 QR code：AI智能翻譯機"><rect width="39" height="39" fill="#fff"/><path fill="#000" shape-rendering="crispEdges" d="M9 1h4v1h-4zM14 1h3v1h-3zM19 1h2v1h-2zM25 1h4v1h-4zM9 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM19 2h1v1h-1zM21 2h1v1h-1zM26 2h3v1h-3zM10 3h4v1h-4zM15 3h2v1h-2zM18 3h4v1h-4zM24 3h1v1h-1zM28 3h1v1h-1zM9 4h1v1h-1zM11 4h2v1h-2zM23 4h1v1h-1zM27 4h2v1h-2zM9 5h2v1h-2zM12 5h4v1h-4zM17 5h1v1h-1zM21 5h8v1h-8zM9 6h3v1h-3zM13 6h3v1h-3zM20 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h2v1h-2zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM10 8h1v1h-1zM12 8h3v1h-3zM18 8h2v1h-2zM23 8h3v1h-3zM27 8h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM11 9h1v1h-1zM13 9h3v1h-3zM17 9h2v1h-2zM21 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM28 9h2v1h-2zM32 9h3v1h-3zM36 9h2v1h-2zM1 10h2v1h-2zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM14 10h7v1h-7zM24 10h1v1h-1zM29 10h3v1h-3zM34 10h1v1h-1zM36 10h2v1h-2zM2 11h1v1h-1zM5 11h1v1h-1zM7 11h10v1h-10zM18 11h1v1h-1zM22 11h4v1h-4zM31 11h1v1h-1zM35 11h3v1h-3zM1 12h2v1h-2zM4 12h1v1h-1zM8 12h2v1h-2zM11 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM25 12h2v1h-2zM28 12h2v1h-2zM32 12h2v1h-2zM37 12h1v1h-1zM1 13h1v1h-1zM3 13h2v1h-2zM6 13h4v1h-4zM12 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM21 13h1v1h-1zM23 13h4v1h-4zM29 13h3v1h-3zM36 13h1v1h-1zM3 14h4v1h-4zM16 14h1v1h-1zM19 14h1v1h-1zM21 14h4v1h-4zM29 14h1v1h-1zM31 14h2v1h-2zM34 14h1v1h-1zM36 14h2v1h-2zM1 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM12 15h4v1h-4zM17 15h2v1h-2zM20 15h4v1h-4zM25 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM35 15h1v1h-1zM37 15h1v1h-1zM2 16h2v1h-2zM9 16h2v1h-2zM12 16h1v1h-1zM14 16h2v1h-2zM17 16h3v1h-3zM25 16h2v1h-2zM36 16h2v1h-2zM1 17h1v1h-1zM6 17h3v1h-3zM13 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM21 17h1v1h-1zM23 17h3v1h-3zM30 17h3v1h-3zM34 17h2v1h-2zM37 17h1v1h-1zM1 18h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM8 18h2v1h-2zM13 18h2v1h-2zM16 18h3v1h-3zM22 18h2v1h-2zM27 18h1v1h-1zM29 18h1v1h-1zM31 18h1v1h-1zM33 18h3v1h-3zM37 18h1v1h-1zM1 19h7v1h-7zM9 19h2v1h-2zM12 19h4v1h-4zM17 19h1v1h-1zM19 19h1v1h-1zM23 19h3v1h-3zM27 19h1v1h-1zM29 19h1v1h-1zM32 19h6v1h-6zM3 20h1v1h-1zM6 20h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1zM15 20h1v1h-1zM18 20h2v1h-2zM21 20h2v1h-2zM27 20h1v1h-1zM30 20h1v1h-1zM32 20h2v1h-2zM35 20h3v1h-3zM4 21h4v1h-4zM11 21h5v1h-5zM17 21h2v1h-2zM20 21h5v1h-5zM26 21h4v1h-4zM31 21h3v1h-3zM36 21h1v1h-1zM1 22h1v1h-1zM4 22h2v1h-2zM9 22h1v1h-1zM11 22h3v1h-3zM19 22h3v1h-3zM25 22h1v1h-1zM31 22h1v1h-1zM37 22h1v1h-1zM1 23h2v1h-2zM4 23h2v1h-2zM7 23h7v1h-7zM17 23h2v1h-2zM23 23h2v1h-2zM30 23h1v1h-1zM32 23h6v1h-6zM1 24h4v1h-4zM11 24h4v1h-4zM19 24h1v1h-1zM21 24h2v1h-2zM26 24h1v1h-1zM33 24h1v1h-1zM2 25h3v1h-3zM6 25h2v1h-2zM9 25h1v1h-1zM11 25h3v1h-3zM15 25h1v1h-1zM18 25h2v1h-2zM24 25h1v1h-1zM27 25h2v1h-2zM30 25h3v1h-3zM36 25h2v1h-2zM3 26h2v1h-2zM9 26h2v1h-2zM12 26h1v1h-1zM14 26h5v1h-5zM22 26h3v1h-3zM30 26h3v1h-3zM34 26h4v1h-4zM1 27h1v1h-1zM3 27h1v1h-1zM5 27h1v1h-1zM7 27h2v1h-2zM10 27h1v1h-1zM12 27h6v1h-6zM19 27h4v1h-4zM24 27h1v1h-1zM26 27h1v1h-1zM30 27h2v1h-2zM33 27h5v1h-5zM2 28h1v1h-1zM6 28h1v1h-1zM9 28h1v1h-1zM11 28h2v1h-2zM14 28h2v1h-2zM19 28h1v1h-1zM21 28h1v1h-1zM23 28h2v1h-2zM26 28h3v1h-3zM31 28h1v1h-1zM33 28h1v1h-1zM37 28h1v1h-1zM1 29h4v1h-4zM7 29h5v1h-5zM13 29h1v1h-1zM15 29h1v1h-1zM17 29h4v1h-4zM22 29h2v1h-2zM29 29h5v1h-5zM35 29h2v1h-2zM9 30h1v1h-1zM12 30h1v1h-1zM14 30h4v1h-4zM20 30h1v1h-1zM22 30h1v1h-1zM24 30h3v1h-3zM28 30h2v1h-2zM33 30h1v1h-1zM36 30h2v1h-2zM10 31h1v1h-1zM13 31h4v1h-4zM27 31h3v1h-3zM31 31h1v1h-1zM33 31h1v1h-1zM35 31h3v1h-3zM11 32h1v1h-1zM13 32h2v1h-2zM16 32h1v1h-1zM18 32h1v1h-1zM20 32h1v1h-1zM22 32h1v1h-1zM25 32h1v1h-1zM27 32h1v1h-1zM29 32h1v1h-1zM33 32h1v1h-1zM35 32h1v1h-1zM11 33h1v1h-1zM15 33h3v1h-3zM21 33h1v1h-1zM25 33h3v1h-3zM29 33h6v1h-6zM36 33h1v1h-1zM9 34h3v1h-3zM13 34h1v1h-1zM15 34h2v1h-2zM18 34h1v1h-1zM22 34h4v1h-4zM30 34h1v1h-1zM33 34h1v1h-1zM35 34h3v1h-3zM10 35h1v1h-1zM12 35h1v1h-1zM14 35h1v1h-1zM17 35h1v1h-1zM21 35h2v1h-2zM24 35h2v1h-2zM28 35h1v1h-1zM30 35h1v1h-1zM33 35h1v1h-1zM37 35h1v1h-1zM16 36h1v1h-1zM18 36h1v1h-1zM20 36h3v1h-3zM24 36h3v1h-3zM28 36h2v1h-2zM31 36h1v1h-1zM33 36h2v1h-2zM12 37h1v1h-1zM14 37h4v1h-4zM19 37h1v1h-1zM23 37h9v1h-9zM36 37h2v1h-2z"/><path fill="#000" fill-rule="evenodd" d="M3.2 1h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM3.4 2h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM3.9 3h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM33.2 1h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM33.4 2h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM33.9 3h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM3.2 31h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM3.4 32h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM3.9 33h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9z"/><text text-anchor="middle" dominant-baseline="central" font-family='"Microsoft JhengHei","PingFang TC","Noto Sans TC","IansuiHak",sans-serif' font-weight="700" font-size="5.05" fill="#FF0033" stroke="#fff" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"><tspan x="19.5" y="19.50">AI智能翻譯機</tspan></text></svg></div><div class="qrft"><div class="qrh">點一下畫面關閉</div><div class="qrc">© 2026 詹宗龍（臺中明道中學）</div></div></div>
+<script>
+(function(){
+var d=document,de=d.documentElement,b=d.getElementById('tqrb'),fb=d.getElementById('tqrf'),f=d.getElementById('tqrfull'),fs=false;
+function fsEl(){return d.fullscreenElement||d.webkitFullscreenElement;}
+function fsReq(){var r=de.requestFullscreen||de.webkitRequestFullscreen;if(!r)return Promise.reject();var p=r.call(de);return p&&p.then?p:Promise.resolve();}
+function fsExit(){var x=d.exitFullscreen||d.webkitExitFullscreen;if(x&&fsEl()){var p=x.call(d);if(p&&p.catch)p.catch(function(){});}}
+if(fb&&!(de.requestFullscreen||de.webkitRequestFullscreen)){fb.parentNode.removeChild(fb);fb=null;}
+function close(){if(f.hidden)return;f.hidden=true;if(fs)fsExit();fs=false;}
+b.addEventListener('click',function(){f.hidden=false;if(!fsEl())fsReq().then(function(){fs=true;}).catch(function(){});});
+if(fb)fb.addEventListener('click',function(){if(fsEl())fsExit();else fsReq().catch(function(){});});
+f.addEventListener('click',close);
+d.addEventListener('keydown',function(e){if(!f.hidden&&e.key==='Escape')close();});
+function fsc(){var on=!!fsEl(),t=on?'離開全螢幕':'全螢幕';if(fb){fb.classList.toggle('on',on);fb.title=t;fb.setAttribute('aria-label',t);}if(!on&&fs){fs=false;f.hidden=true;}}
+d.addEventListener('fullscreenchange',fsc);d.addEventListener('webkitfullscreenchange',fsc);
+})();
+</script><!--/TQRFULL-->
+</body>
 </html>
