@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   【著作權聲明】
-  AI 智能翻譯機 (V70) — 台語教學網頁
+  AI 智能翻譯機 (V71) — 台語教學網頁
   Copyright © 2026 詹宗龍（臺中明道中學）. All rights reserved.
   作者：詹宗龍｜宗龍的台語課 https://sites.google.com/ms.mingdao.edu.tw/tsiam
   【引用來源】
@@ -10,7 +10,7 @@
   台語發音：引用本人自製 snd-plus.js（https://cyril-mingdao.github.io/taigi-class-games/assets/snd-plus.js），
     錄音取自教育部《臺灣台語常用詞辭典》。
   台語整句語音下載：意傳科技「媠聲」免費展示服務（https://ithuan.tw/，限流每分鐘 3 句），著作權屬原權利人。
-  其他語言翻譯：Google Gemini API（使用者自備 API Key）；其他語言朗讀使用瀏覽器內建語音。
+  其他語言翻譯、看圖辨識文字：Google Gemini API（使用者自備 API Key）；其他語言朗讀使用瀏覽器內建語音。
   字型：豆腐烏 Tauhu Oo（https://tauhu.tw/，SIL Open Font License 1.1）；Charis SIL（SIL Open Font License 1.1）。
   圖示使用 Font Awesome Free（Fonticons, Inc.，CC BY 4.0／SIL OFL 1.1／MIT）。
   本網頁之程式碼、版面與教案設計著作權屬詹宗龍所有，僅供非營利之教育教學使用；前述引用之他人作品，著作權仍屬各原權利人。
@@ -1024,7 +1024,21 @@
         font-size: 12px;
       }
 
+      /* v71：看圖辨識鈕 */
+      .ocr-input-btn {
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+      .ocr-input-btn.busy {
+        background: var(--yellow);
+        pointer-events: none;
+      }
       /* 圓形小按鈕：白底黑框，滑過變黃 */
+      .ocr-input-btn,
       .clear-btn,
       .mic-input-btn,
       .copy-input-btn,
@@ -1039,6 +1053,7 @@
         border: 2px solid var(--black);
         font-size: 16px;
       }
+      .ocr-input-btn:hover,
       .clear-btn:hover,
       .mic-input-btn:hover,
       .copy-input-btn:hover,
@@ -1513,6 +1528,22 @@
           >
             <i class="fas fa-microphone"></i>
           </button>
+          <button
+            class="ocr-input-btn"
+            id="ocrBtn"
+            onclick="startImageOcr()"
+            title="看圖辨識文字（Gemini，需 API Key）"
+            aria-label="看圖辨識文字"
+          >
+            <i class="fas fa-camera"></i>
+          </button>
+          <input
+            type="file"
+            id="ocrFile"
+            accept="image/*"
+            hidden
+            onchange="handleOcrFile(this)"
+          />
         </div>
 
         <button
@@ -2677,6 +2708,121 @@ Output ONLY the Traditional Chinese translation, nothing else.`;
           showToast("已貼上文字");
         } catch (e) {
           showToast("貼上失敗，請確認瀏覽器剪貼簿權限", "error");
+        }
+      }
+
+      // ================= v71：看圖辨識文字（Gemini） =================
+      function startImageOcr() {
+        if (!userApiKey) {
+          showToast("看圖辨識愛先設定 Gemini API Key", "error");
+          openSettings();
+          return;
+        }
+        document.getElementById("ocrFile").click();
+      }
+
+      // 縮圖：長邊最多 1600px，轉 JPEG，減少上傳量
+      function shrinkImage(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            const max = 1600;
+            const r = Math.min(1, max / Math.max(img.width, img.height));
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * r);
+            c.height = Math.round(img.height * r);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            resolve(c.toDataURL("image/jpeg", 0.9).split(",")[1]);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("圖片讀袂入去"));
+          };
+          img.src = url;
+        });
+      }
+
+      async function handleOcrFile(input) {
+        const file = input.files && input.files[0];
+        input.value = "";
+        if (!file) return;
+        const btn = document.getElementById("ocrBtn");
+        const icon = btn.querySelector("i");
+        btn.classList.add("busy");
+        icon.className = "fas fa-spinner fa-spin";
+        showToast("圖片辨識中…");
+        try {
+          const b64 = await shrinkImage(file);
+          const prompt = `Transcribe ALL readable text in this image exactly as written (OCR). Rules:
+1. Do NOT translate, explain or summarize. Output only the transcribed text.
+2. Keep Traditional Chinese characters exactly, including rare Taiwanese Hokkien characters (e.g. 𪜶, 𨑨迌, 佇, 遮).
+3. Keep Tâi-lô / POJ romanization with all tone diacritics and hyphens exactly (e.g. tsò-hué khì tshit-thô).
+4. Keep line breaks between sentences; ignore page numbers, watermarks and decorative text.
+5. If there is no readable text, output exactly: [NO_TEXT]`;
+          const attemptList = [selectedModel || DEFAULT_MODEL];
+          ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"].forEach(
+            (m) => {
+              if (!attemptList.includes(m)) attemptList.push(m);
+            },
+          );
+          let text = null,
+            lastError = "";
+          for (const model of attemptList) {
+            try {
+              const res = await fetch(
+                `${userBaseUrl}/v1beta/models/${model}:generateContent`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": userApiKey,
+                  },
+                  body: JSON.stringify({
+                    contents: [
+                      {
+                        parts: [
+                          { inline_data: { mime_type: "image/jpeg", data: b64 } },
+                          { text: prompt },
+                        ],
+                      },
+                    ],
+                  }),
+                },
+              );
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok || !data.candidates) {
+                lastError = (data.error && data.error.message) || "HTTP " + res.status;
+                if (res.status === 429 || res.status === 404 || /limit: 0/.test(lastError))
+                  continue;
+                break;
+              }
+              text = ((data.candidates[0].content || {}).parts || [])
+                .map((p) => p.text || "")
+                .join("")
+                .replace(/<think>[\s\S]*?<\/think>/gi, "")
+                .trim();
+              break;
+            } catch (e) {
+              lastError = e.message;
+              break;
+            }
+          }
+          if (text === null) {
+            showToast("看圖辨識失敗：" + lastError, "error");
+          } else if (!text || text.includes("[NO_TEXT]")) {
+            showToast("圖內底揣無文字", "error");
+          } else {
+            document.getElementById("textInput").value = text;
+            document.getElementById("textInput").focus();
+            showToast("辨識完成，請先校對才按「開始翻譯」");
+          }
+        } catch (e) {
+          showToast("看圖辨識失敗：" + e.message, "error");
+        } finally {
+          btn.classList.remove("busy");
+          icon.className = "fas fa-camera";
         }
       }
 
